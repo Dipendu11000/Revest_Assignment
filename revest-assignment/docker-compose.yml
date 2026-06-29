@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  product-service:
+    build:
+      context: ./product-service
+      dockerfile: Dockerfile
+    container_name: revest-product-service
+    ports:
+      - '3001:3001'
+    environment:
+      PORT: 3001
+    restart: unless-stopped
+    networks:
+      - revest-network
+
+  order-service:
+    build:
+      context: ./order-service
+      dockerfile: Dockerfile
+    container_name: revest-order-service
+    ports:
+      - '3002:3002'
+    environment:
+      PORT: 3002
+      PRODUCT_SERVICE_URL: http://product-service:3001/api/v1
+    depends_on:
+      - product-service
+    restart: unless-stopped
+    networks:
+      - revest-network
+
+  frontend:
+    build:
+      context: ./revest-frontend
+      dockerfile: Dockerfile
+    container_name: revest-frontend
+    ports:
+      - '3000:3000'
+    environment:
+      NODE_ENV: production
+    depends_on:
+      - order-service
+    restart: unless-stopped
+    networks:
+      - revest-network
+
+networks:
+  revest-network:
+    driver: bridge
